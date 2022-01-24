@@ -657,16 +657,16 @@ PPU.prototype = {
   // Write 256 bytes of main memory
   // into Sprite RAM.
   sramDMA: function(value) {
-    var baseAddress = value * 0x100;
+    var baseAddress = value << 8;
     var data;
     for (var i = this.sramAddress; i < 256; i++) {
       // TODO(sdh): consider storing the actual CPU RAM on the cpu object
       // and then revert this to cpu.mem - but that's more complicated.
-      data = this.nes.cpu.load(baseAddress + i);
+      data = this.nes.cpu.load(baseAddress | i);
       // this.vram[0x1000 | i] = data;
       this.spriteRamWriteUpdate(i, data);
     }
-
+    if (this.nes.debug.cdl) this.nes.debug.cdl.logOamDma(value & 7);
     this.nes.cpu.haltCycles(513);
   },
 
@@ -833,6 +833,7 @@ PPU.prototype = {
             tile = baseTile | this.nt[ntOffset] << 4;
             att = (attrByte >> attrShift & 3) << 2;
           }
+          if (this.nes.debug.cdl) this.nes.debug.cdl.logBackground(tile, att);
           const addr = tile | this.cntFV;
           let line = this.patternTableBanks[addr >>> 10][addr & 0x3ff];
 
@@ -1120,6 +1121,7 @@ PPU.prototype = {
     if (dx < -7 || dx >= 256 || dy < -7 || dy >= 240) {
       return;
     }
+    if (this.nes.debug.cdl) this.nes.debug.cdl.logSprite(tileAddress, attr);
 
     if (dx < 0) {
       srcx1 -= dx;

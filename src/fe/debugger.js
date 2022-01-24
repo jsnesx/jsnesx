@@ -1,8 +1,10 @@
 // Debugging tools
 import {child, text, link, fmt} from './utils.js';
+import {CodeDataLog} from '../cdl.js';
 import {Component} from './component.js';
 import {Controller} from '../controller.js';
 import {Savestate} from '../wire.js';
+import {disassemble} from '../disassembler.js';
 
 // A single watched memory location or expression.
 export class Watch {
@@ -503,6 +505,39 @@ export class ChrRomViewer extends PatternTableViewer {
 
 // TODO - nametable viewer?
 // TODO - sprite info viewer?
+
+export class CodeDataLogger extends Component {
+  constructor(main, file) {
+    super();
+    this.main = main;
+    this.file = file;
+    this.element.classList.add('cdl');
+    this.write = child(this.element, 'div');
+    link(this.write, '[write]', () => this.doWrite());
+    text(this.write, ' ');
+    link(this.write, '[disassemble]', () => this.disasm());
+
+    // Make sure there's actually a CDL running...
+    let cdl = this.main.nes.debug.cdl;
+    if (!cdl) cdl = this.main.nes.debug.cdl = new CodeDataLog(this.main.nes);
+    (async () => { // merge if data
+      const f = await this.main.fs.open(file);
+      if (f && f.data && f.data.byteLength) cdl.merge(f.data);
+    })();
+  }
+
+  doWrite() {
+    const cdl = this.main.nes.debug.cdl;
+    this.main.fs.save(this.file, cdl.serialize());
+  }
+
+  disasm() {
+    const asm = disassemble(this.main.nes.rom.rom, this.main.nes.debug.cdl);
+    const asmBytes = Uint8Array.from(new Array(asm.length).fill(0)
+                                     .map((_, i) => asm.charCodeAt(i)));
+    this.main.fs.download(asmBytes, this.file.replace(/(\.cdl)?$/, '.s'));
+  }
+}
 
 class MoviePanel extends Component {
   constructor(nes, movie) {
