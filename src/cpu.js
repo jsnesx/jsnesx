@@ -911,7 +911,7 @@ CPU.prototype = {
         this.F_SIGN = (temp >> 7) & 1;
 
         this.REG_PC = this.pull();
-        this.REG_PC += this.pull() << 8;
+        this.REG_PC |= this.pull() << 8;
         if (this.REG_PC === 0xffff) {
           return;
         }
@@ -927,7 +927,7 @@ CPU.prototype = {
         // Return from subroutine. Pull PC from stack.
 
         this.REG_PC = this.pull();
-        this.REG_PC += this.pull() << 8;
+        this.REG_PC |= this.pull() << 8;
 
         if (this.REG_PC === 0xffff) {
           return; // return from NSF play routine:
