@@ -18,6 +18,7 @@
   overflow: visible;
   background: white;
   width: 4em;
+  cursor: pointer;
 }
 #menu > div > div:first-child {
   padding-bottom: 0.2em;
@@ -25,11 +26,16 @@
 #menu > div > div+div {
   display: none;
   width: 10em;
-  padding: 0.1em 0.4em;
+  padding: 0.4em;
   border-left: 1px solid black;
   border-right: 1px solid black;
   z-index: 100;
   background: white;
+  border-top: 1px solid black;
+}
+#menu > div > div+div:hover {
+  color: white;
+  background: black;
 }
 #menu > div > div:last-child {
   padding-bottom: 0.4em;
@@ -38,6 +44,10 @@
 #menu > div > div:first-child+div {
   padding-top: 0.4em;
   border-top: 1px solid black;
+}
+#menu > div:hover > div:first-child {
+  color: white;
+  background: black;
 }
 #menu > div:hover > div+div {
   display: block;
@@ -296,4 +306,9 @@
   overflow: auto;
   white-space: pre;
   padding-right: 1em;
+}
+
+.memory-viewer {
+  max-height: 200px;
+  overflow: auto;
 }

@@ -51,7 +51,6 @@ export class GamepadController {
         }
       }
     }
-    console.log(log.join('\n'));
   }
 
   clearDefaults() {

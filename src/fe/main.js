@@ -458,6 +458,7 @@ new Menu('Debug')
       const decoder = new TextDecoder('utf-8');
       main.nes.debug.sourceMap = new SourceMap(decoder.decode(data));
     })
+    .addItem('Memory Viewer', () => new debug.MemoryViewer(main.nes))
     .addItem('Watch Page', () => promptForNumbers('Pages', pages => {
       for (const page of pages) new debug.WatchPage(main.nes, page);
     }))

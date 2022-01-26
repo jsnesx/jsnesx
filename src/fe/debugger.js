@@ -181,6 +181,85 @@ export class WatchPage extends WatchGroup {
   }
 }
 
+export class MemoryViewer extends Component {
+  constructor(nes) {
+    super();
+    this.nes = nes;
+    this.element.classList.add('watchpage');
+    this.element.classList.add('memory-viewer');
+    const head = child(this.element, 'div');
+    text(head, '     x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 xa xb xc xd xe xf');
+    for (let i = 0; i < 0x8000; i += 0x10) {
+      if (i >= 0x800 && i < 0x6000) continue;
+      const row = child(this.element, 'div');
+      text(row, `${(i>>4).toString(16).padStart(3, 0)}x`);
+      for (let j = i; j < i + 0x10; j++) {
+        text(row, ' ');
+        const el = document.createElement('span');
+        //el.classList.add('watch');
+        el.classList.add('value');
+        el.dataset['addr'] = j;
+        row.appendChild(el);
+      }
+    }
+    this.element.addEventListener(
+      'click', (e) => {
+        if (e.target.dataset['addr'] != null) {
+          e.target.classList.toggle('highlight');
+        }
+      });
+    this.element.addEventListener(
+      'dblclick', (e) => {
+        const addr = Number(e.target.dataset['addr']);
+        if (addr != null) {
+          let val = prompt(`New value for $${addr.toString(16).padStart(4, 0)}`);
+          if (!val) return;
+          if (val.startsWith('$')) {
+            val = Number.parseInt(val.substring(1), 16);
+          } else {
+            val = Number.parseInt(val);
+          }
+          this.nes.cpu.write(addr, val);
+        }
+      });
+  }
+    
+  update(dim) {
+    // Find rows that are visible...?
+    const b = this.element.children[0].offsetTop;
+    const m = this.element.children[1].offsetTop - b;
+    const top = Math.floor((this.element.scrollTop - b) / m) - 1;
+    const bottom = top + Math.ceil(this.element.offsetHeight / m) + 2;
+    for (let i = top; i < bottom; i++) {
+      const row = this.element.children[i];
+      if (!i || !row) continue;
+      let a = (i - 1) << 4;
+      for (const c of row.children) {
+        const addr = a++;
+        const v = this.nes.cpu.load(addr);
+        if (v !== c.lastVal) {
+          c.lastVal = v;
+          c.textContent = v.toString(16).padStart(2, '0');
+          c.red = 255;
+        } else if (!c.red) {
+          continue;
+        } else {
+          c.red = Math.max(0, c.red - dim);
+        }
+        c.style.color = `#${c.red.toString(16).padStart(2,0)}0000`;
+      }
+    }
+  }
+
+  frame() {
+    this.update(2);
+  }
+
+  step() {
+    this.update(24);
+  }
+}
+
 export class Trace extends Component {
   constructor(nes, start) {
     super();
