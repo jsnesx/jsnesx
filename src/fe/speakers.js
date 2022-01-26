@@ -13,7 +13,7 @@ export class Speakers {
     if (!this.enabled || !window.AudioContext) {
       return;
     }
-    this.audioCtx = new window.AudioContext();
+    this.audioCtx = new window.AudioContext({sampleRate: 44100});
     this.scriptNode = this.audioCtx.createScriptProcessor(1024, 0, 2);
     this.scriptNode.onaudioprocess = this.onaudioprocess.bind(this);
     this.scriptNode.connect(this.audioCtx.destination);
