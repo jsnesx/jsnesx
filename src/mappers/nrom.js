@@ -1,7 +1,7 @@
 import * as utils from '../utils.js';
 import {Savestate} from '../wire.js';
 
-const countBits = (mask) => {
+export const countBits = (mask) => {
   let count = 0;
   while (mask) {
     if (!(mask & 1)) throw new Error('Invalid mask');
@@ -10,11 +10,6 @@ const countBits = (mask) => {
   }
   return count;
 };
-
-/** Mask for a PRG bank. */
-export const PRG_BANK_MASK = 0x7ff;
-/** Bits in a PRG bank. */
-export const PRG_BANK_SIZE = countBits(PRG_BANK_MASK);
 
 export const SIZE_64K = 0x10000;
 export const SIZE_32K = 0x8000;
@@ -157,13 +152,6 @@ export class NROM {
     const load = (addr) => this.prgBanks[(addr & 0x7fff) >>> 13][addr & 0x1fff];
     for (let a = 0x8000; a < 0x10000; a++) {
       this.prgLoad[a] = load;
-    }
-  }
-
-  initializePrgRegisterMapping() {
-    const write = this.write8000.bind(this);
-    for (let a = 0x8000; a < 0x10000; a++) {
-      this.prgWrite[a] = write;
     }
   }
 
@@ -498,7 +486,7 @@ export class NROM {
   }
 }
 
-function mask(powerOfTwo) {
+export function mask(powerOfTwo) {
   // note: degrade gracefully if not a power of two.
   const z = Math.clz32(powerOfTwo - 1);
   return (1 << (32 - z)) - 1;

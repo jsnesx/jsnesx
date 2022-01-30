@@ -1,4 +1,4 @@
- import * as utils from './utils.js';
+import * as utils from './utils.js';
 import {Debug} from './debug.js';
 import {Savestate} from './wire.js';
 import {Recorder} from './movie.js';
@@ -39,7 +39,7 @@ CPU.prototype = {
   IRQ_NMI: 2,
   IRQ_RESET: 3,
 
-  writeSavestate: function() {
+  writeSavestate() {
     return Savestate.Cpu.of({
       ram:  this.ram,
       a:    this.REG_ACC,
@@ -56,7 +56,7 @@ CPU.prototype = {
     });
   },
 
-  restoreSavestate: function(cpu) {
+  restoreSavestate(cpu) {
     this.ram.set(new Uint8Array(cpu.ram));
     this.REG_ACC = cpu.a;
     this.REG_X = cpu.x;
@@ -68,7 +68,7 @@ CPU.prototype = {
     this.cyclesToHalt = cpu.halt;
   },
 
-  reset: function() {
+  reset() {
     this.ram = new Uint8Array(0x800).fill(0xff);
     this.ram[0x8] = 0xf7;
     this.ram[0x9] = 0xef;
@@ -118,7 +118,7 @@ CPU.prototype = {
   },
 
   // Emulates a single CPU instruction, returns the number of cycles
-  emulate: function() {
+  emulate() {
     var temp, temp2;
     var add;
     var cycleCount = 0;
@@ -1097,20 +1097,20 @@ CPU.prototype = {
     return cycleCount;
   },
 
-  load: function(addr, opt_log) {
+  load(addr, opt_log) {
     let result;
     result = addr < 0x2000 ? this.ram[addr & 0x7ff] : this.nes.mmap.load(addr);
     if (opt_log && this.nes.debug) this.nes.debug.logMem(Debug.MEM_RD, addr, result);
     return result;
   },
 
-  load16bit: function(addr, opt_log) {
+  load16bit(addr, opt_log) {
     const result = this.load(addr) | (this.load(addr + 1) << 8);
     if (opt_log && this.nes.debug) this.nes.debug.logMem(Debug.MEM_RD16, addr, result);
     return result;
   },
 
-  write: function(addr, val, opt_log) {
+  write(addr, val, opt_log) {
     if (addr < 0x2000) {
       this.ram[addr & 0x7ff] = val;
     } else {
@@ -1119,7 +1119,7 @@ CPU.prototype = {
     if (opt_log && this.nes.debug) this.nes.debug.logMem(Debug.MEM_WR, addr, val);
   },
 
-  requestIrq: function(type) {
+  requestIrq(type) {
     if (this.irq) {
       if (type === this.IRQ_NORMAL) {
         return;
@@ -1129,7 +1129,7 @@ CPU.prototype = {
     this.irq = type;
   },
 
-  push: function(value) {
+  push(value) {
     this.ram[this.REG_SP] = value;
     if (this.nes.debug) {
       this.nes.debug.logMem(Debug.MEM_WR, this.REG_SP, value);
@@ -1139,7 +1139,7 @@ CPU.prototype = {
     this.REG_SP = 0x0100 | (this.REG_SP & 0xff);
   },
 
-  pull: function() {
+  pull() {
     this.REG_SP++;
     this.REG_SP = 0x0100 | (this.REG_SP & 0xff);
     const value = this.ram[this.REG_SP];
@@ -1150,11 +1150,11 @@ CPU.prototype = {
     return value;
   },
 
-  haltCycles: function(cycles) {
+  haltCycles(cycles) {
     this.cyclesToHalt += cycles;
   },
 
-  doNonMaskableInterrupt: function(status) {
+  doNonMaskableInterrupt(status) {
     if ((this.load(0x2000) & 128) !== 0) {
       if (this.nes.debug) this.nes.debug.logInterrupt(Debug.NMI);
       // Check whether VBlank Interrupts are enabled
@@ -1170,13 +1170,13 @@ CPU.prototype = {
     }
   },
 
-  doResetInterrupt: function() {
+  doResetInterrupt() {
     if (this.nes.debug) this.nes.debug.logInterrupt(Debug.RESET);
     this.REG_PC_NEW = this.load(0xfffc) | (this.load(0xfffd) << 8);
     this.REG_PC_NEW--;
   },
 
-  doIrq: function(status) {
+  doIrq(status) {
     if (this.nes.debug) this.nes.debug.logInterrupt(Debug.IRQ);
     this.REG_PC_NEW++;
     this.push((this.REG_PC_NEW >> 8) & 0xff);
@@ -1189,7 +1189,7 @@ CPU.prototype = {
     this.REG_PC_NEW--;
   },
 
-  getStatus: function() {
+  getStatus() {
     return (
       this.F_CARRY |
       (this.F_NONZERO ? 0 : 2) |
@@ -1202,7 +1202,7 @@ CPU.prototype = {
     );
   },
 
-  setStatus: function(st) {
+  setStatus(st) {
     this.F_CARRY = st & 1;
     this.F_NONZERO = st & 2 ? 0 : 1;
     this.F_INTERRUPT = (st >> 2) & 1;

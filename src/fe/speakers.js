@@ -6,6 +6,7 @@ export class Speakers {
     this.bufferSize = 8192;
     this.buffer = new RingBuffer(this.bufferSize * 2);
     this.enabled = true;
+    this.paused = false;
   }
 
   start() {
@@ -13,6 +14,7 @@ export class Speakers {
     if (!this.enabled || !window.AudioContext) {
       return;
     }
+    this.paused = false;
     this.audioCtx = new window.AudioContext({sampleRate: 44100});
     this.scriptNode = this.audioCtx.createScriptProcessor(1024, 0, 2);
     this.scriptNode.onaudioprocess = this.onaudioprocess.bind(this);
@@ -20,6 +22,7 @@ export class Speakers {
   }
 
   stop() {
+    this.paused = true;
     if (this.scriptNode) {
       this.scriptNode.disconnect(this.audioCtx.destination);
       this.scriptNode.onaudioprocess = null;
@@ -32,7 +35,7 @@ export class Speakers {
   }
 
   writeSample(left, right) {
-    if (!this.enabled) return;
+    if (!this.enabled || this.paused) return;
     if (this.buffer.size() / 2 >= this.bufferSize) {
       console.log(`Buffer overrun`);
     }

@@ -68,11 +68,11 @@ export class PAPU {
     this.reset();
   }
 
-  reset() {
+  reset(cpuFreq = CPU_FREQ_NTSC) {
     const sampleRate = this.nes.opts.sampleRate || DEFAULT_SAMPLE_RATE;
     const frameRate = this.nes.opts.preferredFrameRate;
     this.sampleTimerMax =
-        Math.floor(1024.0 * CPU_FREQ_NTSC * frameRate / (sampleRate * 60.0));
+        Math.floor(1024.0 * cpuFreq * frameRate / (sampleRate * 60.0));
     this.frameTime = Math.floor(14915.0 * frameRate / 60.0);
 
     this.square1 = new ChannelSquare(this, true);

@@ -49,6 +49,7 @@ export class FrameTimer {
   }
 
   start() {
+    if (this.running) return;
     this.running = true;
     this.requestAnimationFrame();
     if (this.bodgeMode) this.startBodgeMode();
