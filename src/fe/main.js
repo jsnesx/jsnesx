@@ -399,20 +399,6 @@ const loadExt = (url) => {
 window.Debug = Debug;
 window.main = new Main(document.getElementById('screen'));
 
-const promptForNumbers = (text, callback) => {
-  const numbers = prompt(text);
-  if (!numbers) return;
-  const result = [];
-  // TODO(sdh): consider supporting ranges?
-  for (const num of numbers.split(/[^0-9a-fA-F$]+/)) {
-    result.push(
-        num.startsWith('$') ?
-            Number.parseInt(num.substring(1), 16) :
-            Number.parseInt(num, 10));
-  }
-  callback(result);
-};
-
 new Menu('File')
     // TODO - file manager
     .addItem('Load ROM', () => main.load())
@@ -459,7 +445,7 @@ new Menu('Debug')
       main.nes.debug.sourceMap = new SourceMap(decoder.decode(data));
     })
     .addItem('Memory Viewer', () => new debug.MemoryViewer(main.nes))
-    .addItem('Watch Page', () => promptForNumbers('Pages', pages => {
+    .addItem('Watch Page', () => debug.promptForNumbers('Pages', pages => {
       for (const page of pages) new debug.WatchPage(main.nes, page);
     }))
     .addItem('Watch Registers', () => new debug.WatchReg(main.nes))
@@ -468,7 +454,7 @@ new Menu('Debug')
     .addItem('Pattern Table', () => new debug.PatternTableViewer(main.nes))
     .addItem('Sprite Pattern Table',
              () => new debug.SpritePatternTableViewer(main.nes))
-    .addItem('CHR Viewer', () => promptForNumbers('Banks', banks => {
+    .addItem('CHR Viewer', () => debug.promptForNumbers('Banks', banks => {
       new debug.ChrRomViewer(main.nes, banks);
     }))
     .addItem('Coverage', () => new debug.CoveragePanel(main.nes))

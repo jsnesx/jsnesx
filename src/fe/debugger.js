@@ -6,6 +6,20 @@ import {Controller} from '../controller.js';
 import {Savestate} from '../wire.js';
 import {disassemble} from '../disassembler.js';
 
+export const promptForNumbers = (text, callback) => {
+  const numbers = prompt(text);
+  if (!numbers) return;
+  const result = [];
+  // TODO(sdh): consider supporting ranges?
+  for (const num of numbers.split(/[^0-9a-fA-F$]+/)) {
+    result.push(
+        num.startsWith('$') ?
+            Number.parseInt(num.substring(1), 16) :
+            Number.parseInt(num, 10));
+  }
+  callback(result);
+};
+
 // A single watched memory location or expression.
 export class Watch {
   constructor(expression, format = (x) => fmt(x, 2)) {

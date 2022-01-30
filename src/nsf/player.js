@@ -1,6 +1,10 @@
 import {NsfPlayer} from './nsfplayer.js';
 import {Speakers} from '../fe/speakers.js';
 import {FrameTimer} from '../fe/frametimer.js';
+import {Component} from '../fe/component.js';
+import {FileSystem} from '../fe/fs.js';
+import {Menu} from '../fe/menu.js';
+import * as debug from '../fe/debugger.js';
 
 const bufferLog = /*() => {}; // /**/ console.log.bind(console);
 
@@ -9,8 +13,16 @@ class Player {
     this.running = false;
     this.paused = true;
     this.loading = true;
+    this.romName = null;
     this.nsfFile = null;
     this.currentTrack = 0;
+
+    this.fs = new FileSystem();
+    this.hash = {};
+    for (const component of window.location.hash.substring(1).split('&')) {
+      const split = component.split('=');
+      this.hash[split[0]] = decodeURIComponent(split[1]);
+    }
 
     this.speakers = new Speakers({
       onBufferUnderrun: (actualSize, desiredSize) => {
@@ -53,9 +65,41 @@ class Player {
       onWriteFrame() {},
       onSkipFrame() {},
     });
+
+    this.load(this.hash['nsf']);
   }
 
-  async load(data) {
+  setHash(key, value) {
+    const components = [];
+    for (const component of window.location.hash.substring(1).split('&')) {
+      if (!component) continue;
+      const split = component.split('=');
+      if (split[0] === key) {
+        components.push(`${key}=${encodeURIComponent(value)}`);
+        key = undefined;
+      } else {
+        components.push(component);
+      }
+    }
+    if (key) components.push(`${key}=${encodeURIComponent(value)}`);
+    window.location.hash = '#' + components.join('&');
+    this.hash[key] = value;
+  }
+
+  async load(romName = undefined, data = undefined) {
+    if (!data && romName) {
+      this.romName = romName;
+      data = await this.fs.open(romName);
+    }
+    if (!data) {
+      const file = await this.fs.pick('Select an NSF file', 'nsf');
+      if (file) {
+        data = file.data;
+        this.setHash('nsf', this.romName = file.name);
+      }
+    }
+    if (!data) throw new Error(`No data`);
+
     if (this.running) this.stop();
     this.loading = false;
     this.running = false;
@@ -104,7 +148,7 @@ class Player {
     if (this.currentTrack + 1 >= this.nes.rom.totalSongs) return;
     this.stop();
     this.start(this.currentTrack + 1);
-    main.innerText = `${this.currentTrack + 1} / ${this.nes.rom.totalSongs}`;
+    controls.innerText = `${this.currentTrack + 1} / ${this.nes.rom.totalSongs}`;
   }
 
   prevTrack() {
@@ -115,28 +159,29 @@ class Player {
   }
 }
 
-const data = window['localStorage'].getItem('nsf');
-const upload = document.getElementById('pick-file');
-const main = document.getElementById('main');
 const player = window.player = new Player();
 
-if (data) {
-  player.load(Uint8Array.from(
-    new Array(data.length / 2).fill(0).map(
-      (_, i) => Number.parseInt(
-        data[2 * i] + data[2 * i + 1], 16))));
-}
-upload.addEventListener('change', () => {
-  const file = upload.files[0];
-  const reader = new FileReader();
-  reader.addEventListener('loadend', () => {
-    const raw = new Uint8Array(reader.result);
-    const str = Array.from(raw, x => x.toString(16).padStart(2, 0)).join('');
-    window['localStorage'].setItem('nsf', str);
-    player.load(raw);
-  });
-  reader.readAsArrayBuffer(file);
-});
+// const main = document.getElementById('main');
+// const data = window['localStorage'].getItem('nsf');
+// const upload = document.getElementById('pick-file');
+
+// if (data) {
+//   player.load(Uint8Array.from(
+//     new Array(data.length / 2).fill(0).map(
+//       (_, i) => Number.parseInt(
+//         data[2 * i] + data[2 * i + 1], 16))));
+// }
+// upload.addEventListener('change', () => {
+//   const file = upload.files[0];
+//   const reader = new FileReader();
+//   reader.addEventListener('loadend', () => {
+//     const raw = new Uint8Array(reader.result);
+//     const str = Array.from(raw, x => x.toString(16).padStart(2, 0)).join('');
+//     window['localStorage'].setItem('nsf', str);
+//     player.load(raw);
+//   });
+//   reader.readAsArrayBuffer(file);
+// });
 
 document.addEventListener('keydown', (e) => {
   switch (e.code) {
@@ -151,3 +196,15 @@ document.addEventListener('keydown', (e) => {
     break;
   }  
 });
+
+new Menu('File')
+    // TODO - file manager
+    .addItem('Load NSF', () => player.load());
+new Menu('Debug')
+    .addItem('Trace', () => new debug.Trace(main.nes, () => main.start()).step())
+    .addItem('Memory Viewer', () => new debug.MemoryViewer(main.nes))
+    .addItem('Watch Page', () => debug.promptForNumbers('Pages', pages => {
+      for (const page of pages) new debug.WatchPage(main.nes, page);
+    }))
+    .addItem('Watch Registers', () => new debug.WatchReg(main.nes))
+;

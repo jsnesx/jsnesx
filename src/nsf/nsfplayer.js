@@ -40,7 +40,7 @@ export class NsfPlayer {
         // .byte version???
         const opinf = opdata[op];
         const instr = opmeta.instname[opinf & 0xff];
-        console.log(`$${pc.toString(16)} ${instr}`);
+        //console.log(`$${pc.toString(16)} ${instr}`);
       },
       logMem() {},
       logJmp() {},

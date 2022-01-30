@@ -128,4 +128,20 @@ export class NsfMapper {
       this.prgLoad[a] = load;
     }
   }
+
+  // Returns an opaque symbol for banked memory to be passed to prgRomAddress,
+  // or null for unbanked memory
+  prgRomBank(addr) {
+    if (addr < 0x8000) return null;
+    return this.prgBanks[(addr & 0x7fff) >>> 12].byteOffset >>> 12;
+  }
+
+  // Return the address into the ROM for the given bank and memory address.  This
+  // is used for reconstructing CPU logs from traces.
+  prgRomAddress(bank, addr) {
+    if (bank == null) bank = this.prgRomBank(addr);
+    const a = (bank << 13) | (addr & 0x1fff);
+//    if (a == 0x383c6) debugger;
+    return a;
+  }
 }
