@@ -175,6 +175,7 @@ class Player {
   }
 }
 
+const controls = document.getElementById('controls');
 const player = window.player = new Player();
 
 // const main = document.getElementById('main');
