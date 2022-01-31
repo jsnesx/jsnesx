@@ -41,6 +41,12 @@ export class NsfRom {
       vt02plus: Boolean(chips & 64),
     };
     this.dataLength = header[0x7d] | header[0x7e] << 8 | header[0x7f] << 16;
-    this.rom = data.slice(0x80, this.dataLength ? 0x80 + this.dataLength : undefined);
+
+    data = data.slice(0x80);
+    if (this.dataLength) data = data.slice(0, this.dataLength);
+    if (this.initialBanks.some(x => x) && this.loadAddress & 0xfff) {
+      data = Uint8Array.from([...new Uint8Array(this.loadAddress & 0xfff), ...data]);
+    }
+    this.rom = data;
   }
 }

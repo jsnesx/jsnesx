@@ -50,6 +50,7 @@ export class NsfPlayer {
       this.cycles = 0;
     }, 1000);
 
+    this.frameNumber = 0;
     this.romData = null;
 
     // TODO - need to init these in loadROM
@@ -57,11 +58,14 @@ export class NsfPlayer {
     // TODO - read framerates from NSF header?
   }
 
+  
+  
   // Resets the system
   reset() {
     this.cpu.reset();
     this.papu.reset();
     this.mmap = new NsfMapper(this);
+    this.frameNumber = 0;
   }
 
   start(index = this.rom.startingSong, ntsc = true) {
@@ -82,6 +86,7 @@ export class NsfPlayer {
       if (this.debug.break) {
         this.debug.break = false;
         this.opts.onBreak(true);
+        console.log(`break during song init`);
         return;
       }
       this.cycles += (cpu.emulate() ?? 0);
@@ -96,7 +101,6 @@ export class NsfPlayer {
   // stack empties, quit and clock the extra cycles with
   // the APU. (Note: APU is currently _not_ configurable
   frame(fps = 60.002) {
-    const start = Date.now();
     if (!this.running) throw new Error(`Not running`);
     const cpu = this.cpu;
     const papu = this.papu;
@@ -122,7 +126,8 @@ export class NsfPlayer {
       remainingCycles -= cycles;
       papu.clockFrameCounter(cycles);
     }
-    console.log(`Frame time: ${Date.now() - start}ms`);
+    this.frameNumber++;
+    this.debug.frame++;
   }
 
   reloadROM() {

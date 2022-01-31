@@ -1,4 +1,5 @@
 import {NsfPlayer} from './nsfplayer.js';
+import {Debug} from '../debug.js';
 import {Speakers} from '../fe/speakers.js';
 import {FrameTimer} from '../fe/frametimer.js';
 import {Component} from '../fe/component.js';
@@ -41,8 +42,8 @@ class Player {
         // frame so we might need a second frame to be run. Give up after that
         // though -- the system is not catching up
         if (this.speakers.buffer.size() < desiredSize) {
-         bufferLog("Still buffer underrun, running a second frame");
-         this.nes.frame();
+          bufferLog("Still buffer underrun, running a second frame");
+          this.nes.frame();
         }
       }
     });
@@ -62,9 +63,9 @@ class Player {
         this.nes.frame();
       },
       onWriteFrame: () => {
-        // for (const component of this.components()) {
-        //   component.frame();
-        // }
+        for (const component of this.components()) {
+          component.frame();
+        }
       },
       onSkipFrame: () => {},
     });
@@ -227,4 +228,31 @@ new Menu('Debug')
       for (const page of pages) new debug.WatchPage(player.nes, page);
     }))
     .addItem('Watch Registers', () => new debug.WatchReg(player.nes))
+    .addItem('APU Writes', () => new ApuWrites(player.nes))
 ;
+
+class ApuWrites extends Component {
+  constructor(nes) {
+    super();
+    this.nes = nes;
+    this.addCornerButton('o', () => this.clear());
+    this.element.classList.add('trace');
+    this.trace = document.createElement('div');
+    this.element.appendChild(this.trace);
+    this.element.appendChild(document.createElement('div')); // unused for style
+  }
+  clear() {
+    while (this.trace.firstChild) this.trace.firstChild.remove();
+  }
+  frame() {
+    for (const [a, v, pc] of this.nes.mmap.apuWrites) {
+      let line = document.createElement('div');
+      line.textContent = `${this.nes.frameNumber}: $${a.toString(16)} <= $${
+                          v.toString(16).padStart(2, '0')} (%${
+                          v.toString(2).padStart(8, '0')}) @ $${
+                          pc.toString(16).padStart(4, '0')}`;
+      this.trace.appendChild(line);
+    }
+    this.nes.mmap.apuWrites = [];
+  }
+}

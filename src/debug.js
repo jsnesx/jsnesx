@@ -482,6 +482,7 @@ export class Debug {
     // Work backwards, from most to least recent
     for (;;) {
       if (pos <= 0) {
+        if (!this.resets) break;
         pos += this.buffer.length;
         resets--;
       }

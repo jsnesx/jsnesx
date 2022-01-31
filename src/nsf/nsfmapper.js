@@ -9,6 +9,7 @@ export class NsfMapper {
     this.prgRam = null;
     this.prgBanks = []; // array of actually-paged-in pages
     this.allPrgPages = [];
+    this.apuWrites = [];
 
     const nullFunc = () => 0;
     this.prgLoad = new Array(0x10000).fill(nullFunc);
@@ -37,9 +38,13 @@ export class NsfMapper {
   initializeApuRegisters() {
     const papu = this.nes.papu;
     // APU registers
+    const write = (v, a) => {
+      papu.writeReg(a, v);
+      this.apuWrites.push([a, v, this.nes.cpu.REG_PC + 1]);
+    }
     for (let a = 0x4000; a < 0x4016; a++) {
-      if (a === 0x4014) continue; 
-      this.prgWrite[a] = papu.writeReg.bind(papu, a);
+      if (a === 0x4014) continue;
+      this.prgWrite[a] = write;
     }
     // 4015 APU Status
     this.prgLoad[0x4015] = papu.readStatus.bind(papu);
@@ -47,7 +52,7 @@ export class NsfMapper {
 
   initializePrgRegisterMapping() {
     // TODO - write
-    const swap = (addr, val) => {
+    const swap = (val, addr) => {
       this.swapPrg4k(addr & 7, val);
     };
     for (let a = 0x5ff8; a < 0x6000; a++) {
