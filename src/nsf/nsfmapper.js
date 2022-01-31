@@ -55,13 +55,6 @@ export class NsfMapper {
     }
   }
 
-  swapPrg4k(bank, page) {
-    for (let i = 0; i < count; i++) {
-      this.prgBanks[bank + i] =
-          this.allPrgPages[(page + i) % this.allPrgPages.length];
-    }
-  }
-
   /**
    * Handles register loads.  Loads from CPU RAM or PRG ROM will not
    * work correctly and should instead be handled by CPU.prototype.load.
@@ -132,6 +125,7 @@ export class NsfMapper {
   // Returns an opaque symbol for banked memory to be passed to prgRomAddress,
   // or null for unbanked memory
   prgRomBank(addr) {
+    if (!this.prgBanks.length) return 0;
     if (addr < 0x8000) return null;
     return this.prgBanks[(addr & 0x7fff) >>> 12].byteOffset >>> 12;
   }
@@ -139,6 +133,7 @@ export class NsfMapper {
   // Return the address into the ROM for the given bank and memory address.  This
   // is used for reconstructing CPU logs from traces.
   prgRomAddress(bank, addr) {
+    if (!this.prgBanks.length) return addr & 0x7fff;
     if (bank == null) bank = this.prgRomBank(addr);
     const a = (bank << 13) | (addr & 0x1fff);
 //    if (a == 0x383c6) debugger;

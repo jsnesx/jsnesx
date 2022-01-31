@@ -1,0 +1,17 @@
+#!/usr/bin/perl
+
+use strict;
+use warnings;
+
+# OBSOLETE - use `tail -c +129` or `-c +17` or similar to pull out header
+# Note: use -s128 or -s16 for NSF or NES to remove header
+
+open F, '-|', 'xxd', '-c16', '-ps', @ARGV;
+my $offset = 0;
+while ($_ = <F>) {
+  s/../,\$$&/g;
+  s/^,/ /;
+  printf '        $%05x        .byte%s', $offset, $_;
+  $offset += 16;
+}
+close F;

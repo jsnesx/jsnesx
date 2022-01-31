@@ -678,9 +678,9 @@ return;
 
   nextInstruction() {
     const addr = this.nes.cpu.REG_PC + 1;
-    const op = this.nes.cpu.load(addr);
+    const op = this.nes.cpu.load(addr & 0xffff);
     return '           $' + addr.toString(16).padStart(5, 0) + ': ' +
-        formatInstruction(op, addr, (a) => this.nes.cpu.load(a));
+        formatInstruction(op, addr, (a) => this.nes.cpu.load(a & 0xffff));
   }
 
   patchRom(addr, value) {

@@ -51,7 +51,6 @@ class Player {
       onStatusUpdate: console.log,
       onAudioSample: this.speakers.writeSample.bind(this.speakers),
       onBreak: () => {
-        console.log(`Execution halted: ${this.nes.crashMessage}`);
         this.stop();
       }
     });
@@ -62,8 +61,12 @@ class Player {
         this.nes.papu.soundEnabled = this.speakers.enabled = true;
         this.nes.frame();
       },
-      onWriteFrame() {},
-      onSkipFrame() {},
+      onWriteFrame: () => {
+        // for (const component of this.components()) {
+        //   component.frame();
+        // }
+      },
+      onSkipFrame: () => {},
     });
 
     this.load(this.hash['nsf']);
@@ -89,7 +92,8 @@ class Player {
   async load(romName = undefined, data = undefined) {
     if (!data && romName) {
       this.romName = romName;
-      data = await this.fs.open(romName);
+      const file = await this.fs.open(romName);
+      if (file) data = file.data;
     }
     if (!data) {
       const file = await this.fs.pick('Select an NSF file', 'nsf');
@@ -108,6 +112,14 @@ class Player {
     let nsf = this.nsfFile = new Uint8Array(data);
     this.nes.loadROM(nsf);
     this.currentTrack = this.nes.rom.startingSong;
+  }
+
+  * components() {
+    for (const el of document.querySelectorAll('#grid > .component')) {
+      // for now, just auto-create the Trace component if it's not there.
+      const component = Component.map.get(el);
+      if (component) yield component;
+    }
   }
 
   start(index = undefined) {
@@ -134,6 +146,10 @@ class Player {
     // TODO - consider not bringing this up automatically?
     // instead find a different way to indicate we're paused?
     //if (!trace) new debug.Trace(this.nes, () => this.start()).step();
+    for (const component of this.components()) {
+      // if (component instanceof debug.Trace) trace = component;
+      component.step();
+    }
   }
 
   handlePauseResume() {
@@ -155,7 +171,7 @@ class Player {
     if (this.currentTrack < 1) return;
     this.stop();
     this.start(this.currentTrack - 1);
-    main.innerText = `${this.currentTrack + 1} / ${this.nes.rom.totalSongs}`;
+    controls.innerText = `${this.currentTrack + 1} / ${this.nes.rom.totalSongs}`;
   }
 }
 
@@ -201,10 +217,13 @@ new Menu('File')
     // TODO - file manager
     .addItem('Load NSF', () => player.load());
 new Menu('Debug')
-    .addItem('Trace', () => new debug.Trace(main.nes, () => main.start()).step())
-    .addItem('Memory Viewer', () => new debug.MemoryViewer(main.nes))
+    .addItem('Trace', () => {
+      player.nes.debug = new Debug(player.nes);
+      new debug.Trace(player.nes, () => player.start()).step();
+    })
+    .addItem('Memory Viewer', () => new debug.MemoryViewer(player.nes))
     .addItem('Watch Page', () => debug.promptForNumbers('Pages', pages => {
-      for (const page of pages) new debug.WatchPage(main.nes, page);
+      for (const page of pages) new debug.WatchPage(player.nes, page);
     }))
-    .addItem('Watch Registers', () => new debug.WatchReg(main.nes))
+    .addItem('Watch Registers', () => new debug.WatchReg(player.nes))
 ;

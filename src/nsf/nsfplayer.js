@@ -1,4 +1,5 @@
 import {CPU} from '../cpu.js';
+import {Debug} from '../debug.js';
 import {PAPU} from '../papu.js';
 import {NsfRom} from './nsfrom.js';
 import {NsfMapper} from './nsfmapper.js';
@@ -33,15 +34,7 @@ export class NsfPlayer {
     this.running = false;
     this.debug = {
       break: false,
-      logCpu(op, pc) {
-        // TODO - consider adding back in a proper debugger, at least
-        // to the extent that we can dump a disasm or trace log?
-        // Maybe even just emacs-style?  How did we get the existing
-        // .byte version???
-        const opinf = opdata[op];
-        const instr = opmeta.instname[opinf & 0xff];
-        //console.log(`$${pc.toString(16)} ${instr}`);
-      },
+      logCpu() {},
       logMem() {},
       logJmp() {},
       logScanline() {},
@@ -80,13 +73,18 @@ export class NsfPlayer {
     cpu.REG_Y = 0;
     cpu.REG_PC = this.rom.initAddress - 1;
     cpu.REG_SP = 0x1ff;
+    for (let i = 0; i < 0x800; i++) {
+      cpu.ram[i] = 0;
+    }
+    // TODO - clear PRG RAM to 0000?
     let instrs = 500000;
     while (cpu.REG_SP !== 0x101) {
-      this.cycles += (cpu.emulate() ?? 0);
       if (this.debug.break) {
+        this.debug.break = false;
         this.opts.onBreak(true);
-        throw new Error(`Init failed`);
+        return;
       }
+      this.cycles += (cpu.emulate() ?? 0);
       if (--instrs < 0) throw new Error(`Init never terminated`);
       // TODO - bail out? make this async?
     }
@@ -98,6 +96,7 @@ export class NsfPlayer {
   // stack empties, quit and clock the extra cycles with
   // the APU. (Note: APU is currently _not_ configurable
   frame(fps = 60.002) {
+    const start = Date.now();
     if (!this.running) throw new Error(`Not running`);
     const cpu = this.cpu;
     const papu = this.papu;
@@ -105,6 +104,11 @@ export class NsfPlayer {
     cpu.REG_PC = this.rom.playAddress - 1;
     cpu.REG_SP = 0x1ff;
     while (cpu.REG_SP !== 0x101) {
+      if (this.debug.break) {
+        this.debug.break = false;
+        this.opts.onBreak(true);
+        return;
+      }
       let cycles = cpu.emulate() ?? 0;
       this.cycles += cycles;
       cycles += cpu.cyclesToHalt;
@@ -112,16 +116,13 @@ export class NsfPlayer {
       remainingCycles -= cycles;
       papu.clockFrameCounter(cycles);
       if (remainingCycles < 0) throw new Error(`Frame never terminated`);
-      if (this.debug.break) {
-        this.opts.onBreak(true);
-        throw new Error(`Emulation failed`);
-      }
     }
     while (remainingCycles > 0) {
       const cycles = Math.min(8, remainingCycles);
       remainingCycles -= cycles;
       papu.clockFrameCounter(cycles);
     }
+    console.log(`Frame time: ${Date.now() - start}ms`);
   }
 
   reloadROM() {
