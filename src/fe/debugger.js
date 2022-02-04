@@ -1107,6 +1107,30 @@ export class TimerPanel extends Component {
   }
 }
 
+export class ApuMixerPanel extends Component {
+  constructor(nes) {
+    super();
+    this.nes = nes;
+    const channel = (index, name) => {
+      const mask = 1 << index;
+      const line = child(this.element, 'div');
+      text(line, `${name} `);
+      const toggle = () => {
+        const state = (this.nes.papu.mixer ^= mask) & mask;
+        anchor.textContent = `[${state ? 'on' : 'off'}]`;
+      }
+      const state = this.nes.papu.mixer & mask;
+      const anchor = link(line, `[${state ? 'on' : 'off'}]`, toggle);
+      this.registerKey(String(index + 1), `Toggle ${name}`, toggle);
+    };
+    channel(0, 'Toggle Pulse 1');
+    channel(1, 'Toggle Pulse 2');
+    channel(2, 'Toggle Triangle');
+    channel(3, 'Toggle Noise');
+    channel(4, 'Toggle DMC');
+  }
+}
+
 export class CoveragePanel extends Component {
   constructor(nes) {
     super();

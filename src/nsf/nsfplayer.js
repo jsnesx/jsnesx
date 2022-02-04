@@ -53,6 +53,10 @@ export class NsfPlayer {
     this.frameNumber = 0;
     this.romData = null;
 
+    this.apuPlayback = null;
+    this.apuPlaybackIndex = null;
+    this.apuPlaybackCycles = null;
+
     // TODO - need to init these in loadROM
     // this.frameTime = 1000 / this.opts.preferredFrameRate;
     // TODO - read framerates from NSF header?
@@ -94,6 +98,7 @@ export class NsfPlayer {
       // TODO - bail out? make this async?
     }
     this.running = true;
+    this.apuPlaybackIndex = this.apuPlaybackCycles = null;
   }
 
   // Depending on NSF header, call this at ~60 or ~50 fps
@@ -102,6 +107,10 @@ export class NsfPlayer {
   // the APU. (Note: APU is currently _not_ configurable
   frame(fps = 60.002) {
     if (!this.running) throw new Error(`Not running`);
+    if (this.apuPlayback) {
+      this.playback(fps);
+      return;
+    }
     const cpu = this.cpu;
     const papu = this.papu;
     let remainingCycles = Math.round(1789772.5 / fps);
@@ -128,6 +137,29 @@ export class NsfPlayer {
     }
     this.frameNumber++;
     this.debug.frame++;
+  }
+
+  // Plays back APU write data
+  playback(fps) {
+    if (this.apuPlaybackIndex == null) {
+      this.apuPlaybackIndex = 0;
+      this.apuPlaybackCycles = 0;
+    }
+    if (this.apuPlaybackIndex >= this.apuPlayback.length) return;
+    // simulate writes
+    let maxCycles = this.apuPlaybackCycles + Math.round(1789772.5 / fps);
+    let next;
+    while (this.apuPlaybackCycles < maxCycles) {
+      const next = this.apuPlayback[this.apuPlaybackIndex];
+      const cycles = Math.min(8, next[1] - this.apuPlaybackCycles,
+                              maxCycles - this.apuPlaybackCycles);
+      this.apuPlaybackCycles += cycles;
+      if (cycles) this.papu.clockFrameCounter(cycles);
+      if (next[1] <= this.apuPlaybackCycles) {
+        this.papu.writeReg(next[2], next[3]);
+        this.apuPlaybackIndex++;
+      }
+    }
   }
 
   reloadROM() {

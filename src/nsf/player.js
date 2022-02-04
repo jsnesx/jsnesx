@@ -228,6 +228,7 @@ new Menu('Debug')
       for (const page of pages) new debug.WatchPage(player.nes, page);
     }))
     .addItem('Watch Registers', () => new debug.WatchReg(player.nes))
+    .addItem('Mixer', () => new debug.ApuMixerPanel(player.nes))
     .addItem('APU Writes', () => new ApuWrites(player.nes))
 ;
 
@@ -240,19 +241,22 @@ class ApuWrites extends Component {
     this.trace = document.createElement('div');
     this.element.appendChild(this.trace);
     this.element.appendChild(document.createElement('div')); // unused for style
+    this.index = 0;
   }
   clear() {
     while (this.trace.firstChild) this.trace.firstChild.remove();
+    this.index = 0;
+    this.nes.mmap.apuWrites = [];
   }
   frame() {
-    for (const [a, v, pc] of this.nes.mmap.apuWrites) {
+    for (const [f, c, a, v, pc] of this.nes.mmap.apuWrites.slice(this.index)) {
       let line = document.createElement('div');
-      line.textContent = `${this.nes.frameNumber}: $${a.toString(16)} <= $${
+      line.textContent = `${f}: $${a.toString(16)} <= $${
                           v.toString(16).padStart(2, '0')} (%${
                           v.toString(2).padStart(8, '0')}) @ $${
                           pc.toString(16).padStart(4, '0')}`;
       this.trace.appendChild(line);
     }
-    this.nes.mmap.apuWrites = [];
+    this.index = this.nes.mmap.apuWrites.length;
   }
 }
