@@ -56,6 +56,7 @@ export class NsfPlayer {
     this.apuPlayback = null;
     this.apuPlaybackIndex = null;
     this.apuPlaybackCycles = null;
+    this.playbackSpeed = 1;
 
     // TODO - need to init these in loadROM
     // this.frameTime = 1000 / this.opts.preferredFrameRate;
@@ -151,15 +152,17 @@ export class NsfPlayer {
     let next;
     while (this.apuPlaybackCycles < maxCycles) {
       const next = this.apuPlayback[this.apuPlaybackIndex];
-      const cycles = Math.min(8, next[1] - this.apuPlaybackCycles,
+      const nextCycle = next[1] * this.playbackSpeed;
+      const cycles = Math.min(8, nextCycle - this.apuPlaybackCycles,
                               maxCycles - this.apuPlaybackCycles);
       this.apuPlaybackCycles += cycles;
       if (cycles) this.papu.clockFrameCounter(cycles);
-      if (next[1] <= this.apuPlaybackCycles) {
+      if (nextCycle <= this.apuPlaybackCycles) {
         this.papu.writeReg(next[2], next[3]);
         this.apuPlaybackIndex++;
       }
     }
+    this.frameNumber++;
   }
 
   reloadROM() {

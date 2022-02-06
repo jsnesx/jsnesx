@@ -1,0 +1,14 @@
+.tracker .header, .tracker .track {
+  white-space: pre;
+  font-family: monospace;
+  font-size: 83%;
+}
+
+.tracker .track {
+  height: 600px;
+  overflow-y: scroll;
+}
+
+.tracker .cur {
+  background: #ffffbf;
+}

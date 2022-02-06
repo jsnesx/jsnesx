@@ -6,6 +6,7 @@ import {Component} from '../fe/component.js';
 import {FileSystem} from '../fe/fs.js';
 import {Menu} from '../fe/menu.js';
 import * as debug from '../fe/debugger.js';
+import {ApuTracker} from './tracker.js';
 
 const bufferLog = /*() => {}; // /**/ console.log.bind(console);
 
@@ -204,7 +205,14 @@ const player = window.player = new Player();
 document.addEventListener('keydown', (e) => {
   switch (e.code) {
   case 'Space':
+  case 'KeyP':
     player.handlePauseResume();
+    break;
+  case 'Comma':
+    player.nes.playbackSpeed += 0.5;
+    break;
+  case 'Period':
+    player.nes.playbackSpeed = Math.max(1, player.nes.playbackSpeed - 0.5);
     break;
   case 'ArrowLeft': 
     player.prevTrack();
@@ -230,6 +238,7 @@ new Menu('Debug')
     .addItem('Watch Registers', () => new debug.WatchReg(player.nes))
     .addItem('Mixer', () => new debug.ApuMixerPanel(player.nes))
     .addItem('APU Writes', () => new ApuWrites(player.nes))
+    .addItem('APU Tracker', () => new ApuTracker(player.nes))
 ;
 
 class ApuWrites extends Component {
