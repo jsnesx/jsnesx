@@ -684,8 +684,10 @@ return;
         formatInstruction(op, addr, (a) => this.nes.cpu.load(a & 0xffff));
   }
 
-  patchRom(addr, value) {
-    this.nes.rom.rom[addr] = value;
+  patchRom(addr, ...values) {
+    for (let i = 0; i < values.length; i++) {
+      this.nes.rom.rom[addr + i] = values[i];
+    }
     this.nes.mmap.clearCache();
   }
 
