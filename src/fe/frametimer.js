@@ -32,6 +32,9 @@ export class FrameTimer {
     this.calibrationStartTime = null;
     this.calibrationCurrentFrames = null;
 
+    this.frameError = 0;
+    this.lastFrame = Date.now();
+
     // FIXME: disable bodge mode entirely. it's not really working.
     // if (window.requestAnimationFrame) {
     //   // wait a sec for it to settle down
@@ -51,6 +54,8 @@ export class FrameTimer {
   start() {
     if (this.running) return;
     this.running = true;
+    this.frameError = 0;
+    this.lastFrame = Date.now();
     this.requestAnimationFrame();
     if (this.bodgeMode) this.startBodgeMode();
   }
@@ -67,6 +72,21 @@ export class FrameTimer {
 
   onAnimationFrame() {
     if (!this.running) return;
+
+    // Handle the case where rAF is too frequent by skipping some frames.
+    // We might be able to remove all the following calibration code since
+    // this seems to work pretty well.
+    const frameTime = 1000 / this.desiredFPS;
+    const time = Date.now();
+    const wantTime = this.lastFrame - this.frameError + frameTime;
+    const newError = time - wantTime;
+    if (!this.frameSkip && newError < -frameTime) {
+      this.requestAnimationFrame();
+      return;
+    }
+    this.lastFrame = time;
+    this.frameError = newError;
+
     if (this.calibrating) {
       console.log('Calibrating framerate');
       // TODO(sdh): probably avoid calibrating after a breakpoint?
