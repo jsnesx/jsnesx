@@ -65,10 +65,15 @@ export class PAPU {
     this.panning = [80, 170, 100, 150, 128];
     this.setPanning(this.panning);
 
+    // Some extra data
+    this.cycleCounter = 0;
+    this.mixer = 0x1f;
+
     this.reset();
   }
 
   reset(cpuFreq = CPU_FREQ_NTSC) {
+    this.cycleCounter = 0;
     const sampleRate = this.nes.opts.sampleRate || DEFAULT_SAMPLE_RATE;
     const frameRate = this.nes.opts.preferredFrameRate;
     this.sampleTimerMax =
@@ -363,6 +368,7 @@ export class PAPU {
     } else {
       this.extraCycles = 0;
     }
+    this.cycleCounter += nCycles;
 
     var dmc = this.dmc;
 
@@ -612,10 +618,17 @@ export class PAPU {
       this.smpDmc = this.dmc.sample << 4;
     }
 
-    const smpNoise =
+    let smpNoise =
         Math.floor((this.noise.noiseAccValue << 4) / this.noise.noiseAccCount);
     this.noise.noiseAccValue = smpNoise >> 4;
     this.noise.noiseAccCount = 1;
+
+    // Mixer can turn off channels
+    if (!(this.mixer & 1)) this.smpSquare1 = 0;
+    if (!(this.mixer & 2)) this.smpSquare2 = 0;
+    if (!(this.mixer & 4)) this.smpTriangle = 0;
+    if (!(this.mixer & 8)) smpNoise = 0;
+    if (!(this.mixer & 16)) this.smpDmc = 0;
 
     // Stereo sound.
 

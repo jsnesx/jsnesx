@@ -9,7 +9,7 @@ export class NsfMapper {
     this.prgRam = null;
     this.prgBanks = []; // array of actually-paged-in pages
     this.allPrgPages = [];
-    this.apuWrites = [];
+    this.apuWrites = []; // [frame, cycle, reg, value, PC]
 
     const nullFunc = () => 0;
     this.prgLoad = new Array(0x10000).fill(nullFunc);
@@ -40,7 +40,7 @@ export class NsfMapper {
     // APU registers
     const write = (v, a) => {
       papu.writeReg(a, v);
-      this.apuWrites.push([a, v, this.nes.cpu.REG_PC + 1]);
+      this.apuWrites.push([this.nes.frameNumber, papu.cycleCounter, a, v, this.nes.cpu.REG_PC + 1]);
     }
     for (let a = 0x4000; a < 0x4016; a++) {
       if (a === 0x4014) continue;
