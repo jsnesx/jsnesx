@@ -880,13 +880,13 @@ CPU.prototype = {
           // ADDR_ACC = 4
           add = this.F_CARRY << 7;
           this.F_CARRY = this.REG_ACC & 1;
-          temp = (this.REG_ACC >> 1) + add;
+          temp = (this.REG_ACC >> 1) | add;
           this.REG_ACC = temp;
         } else {
           temp2 = this.load(addr);
           add = this.F_CARRY << 7;
           this.F_CARRY = temp2 & 1;
-          temp = (temp2 >> 1) + add;
+          temp = (temp2 >> 1) | add;
           this.write(addr, temp);
           if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp2, temp);
         }
@@ -1081,6 +1081,309 @@ CPU.prototype = {
         this.F_NONZERO = this.REG_Y;
         break;
       }
+
+      // ### Illegal Instructions ###
+
+      case 56: {
+        // *******
+        // * SLO * (ASO)
+        // *******
+
+        // ASL
+        temp2 = this.load(addr);
+        this.F_CARRY = (temp2 >> 7) & 1;
+        temp = (temp2 << 1) & 255;
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp2, temp);
+        // ORA
+        temp = (temp | this.REG_ACC) & 255;
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp;
+        this.REG_ACC = temp;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 57: {
+        // *******
+        // * RLA *
+        // *******
+
+        // ROL
+        temp2 = this.load(addr);
+        add = this.F_CARRY;
+        this.F_CARRY = (temp2 >> 7) & 1;
+        temp = ((temp2 << 1) & 0xff) + add;
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp2, temp);
+        // AND
+        this.REG_ACC = this.REG_ACC & temp;
+        this.F_SIGN = (this.REG_ACC >> 7) & 1;
+        this.F_NONZERO = this.REG_ACC;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 58: {
+        // *******
+        // * SRE * (LSE)
+        // *******
+
+        // LSR
+        temp2 = this.load(addr) & 0xff;
+        this.F_CARRY = temp2 & 1;
+        temp = temp2 >> 1;
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp2, temp);
+        // EOR
+        this.REG_ACC = (temp ^ this.REG_ACC) & 0xff;
+        this.F_SIGN = (this.REG_ACC >> 7) & 1;
+        this.F_NONZERO = this.REG_ACC;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 59: {
+        // *******
+        // * RRA *
+        // *******
+
+        // ROR
+        temp = this.load(addr);
+        add = this.F_CARRY << 7;
+        this.F_CARRY = temp & 1;
+        temp2 = (temp >> 1) + add;
+        this.write(addr, temp2);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp, temp2);
+        // ADC
+        temp = this.REG_ACC + temp2 + this.F_CARRY;
+        if (
+          ((this.REG_ACC ^ temp2) & 0x80) === 0 &&
+          ((this.REG_ACC ^ temp) & 0x80) !== 0
+        ) {
+          this.F_OVERFLOW = 1;
+        } else {
+          this.F_OVERFLOW = 0;
+        }
+        this.F_CARRY = temp > 255 ? 1 : 0;
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp & 0xff;
+        this.REG_ACC = temp & 255;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 60: {
+        // *******
+        // * SAX * (AXS on spacerace)
+        // *******
+
+        // Store A&X
+        temp = this.REG_ACC & this.REG_X;
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_WR, addr, temp);
+        break;
+      }
+
+      case 61: {
+        // *******
+        // * LAX *
+        // *******
+
+        // LDA, LDX
+        temp = this.load(addr, logmem);
+        this.REG_ACC = temp;
+        this.REG_X = temp;
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 62: {
+        // *******
+        // * DCP * (DCM)
+        // *******
+
+        // DEC
+        temp2 = this.load(addr);
+        temp = (temp2 - 1) & 0xff;
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp2, temp);
+        // CMP
+        temp = this.REG_ACC - temp;
+        this.F_CARRY = temp >= 0 ? 1 : 0;
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp & 0xff;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 63: {
+        // *******
+        // * ISC * (INS)
+        // *******
+
+        // INC
+        temp = this.load(addr)
+        temp2 = (temp + 1) & 0xff;
+        this.write(addr, temp2);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_RW, addr, temp, temp2);
+        // SBC
+        temp = this.REG_ACC - temp2 - (1 - this.F_CARRY);
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp & 0xff;
+        if (
+          ((this.REG_ACC ^ temp) & 0x80) !== 0 &&
+          ((this.REG_ACC ^ temp2) & 0x80) !== 0
+        ) {
+          this.F_OVERFLOW = 1;
+        } else {
+          this.F_OVERFLOW = 0;
+        }
+        this.F_CARRY = temp < 0 ? 0 : 1;
+        this.REG_ACC = temp & 0xff;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 64: {
+        // *******
+        // * ALR *
+        // *******
+
+        // AND, LSR
+        temp = this.REG_ACC & this.load(addr, logmem);
+        this.F_CARRY = temp & 1;
+        this.F_NONZERO = this.REG_ACC = temp >>> 1;
+        this.F_SIGN = 0;
+        break;
+      }
+
+      case 65: {
+        // *******
+        // * ARR *
+        // *******
+
+        // AND, ROR
+        temp = this.REG_ACC & this.load(addr, logmem);
+        this.F_NONZERO = this.REG_ACC = (temp >>> 1) | (this.F_CARRY << 7);
+        this.F_SIGN = this.F_CARRY;
+        this.F_CARRY = temp & 1;
+        break;
+      }
+
+      case 66: {
+        // *******
+        // * AXS * (SAX on spacerace)
+        // *******
+
+        // A&X, then subtract (no carry) immediate -> X
+        temp = this.REG_ACC & this.REG_X;
+        temp2 = this.load(addr, logmem); // immediate
+        temp = temp - temp2;
+        this.F_SIGN = (temp >> 7) & 1;
+        this.F_NONZERO = temp & 0xff;
+        this.F_CARRY = temp < 0 ? 0 : 1;
+        this.REG_X = temp & 0xff;
+        break;
+      }
+
+      case 67: {
+        // *******
+        // * TAS *
+        // *******
+
+        // A&X -> S
+        temp = this.REG_ACC & this.REG_X;
+        if (this.nes.debug) {
+          const delta = (this.REG_SP - temp) & 0xff;
+          this.nes.debug.logStack(delta > 0x7f ? delta - 0x100 : delta);
+        }
+        this.REG_SP = (temp & 0xff) | 0x0100;
+        // then AND with high addr byte and store
+        temp &= ((this.load(opaddr + 3) >>> 8) + 1);
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_WR, addr, temp);
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 68: {
+        // *******
+        // * SHY * (SAY)
+        // *******
+
+        // Y&H -> mem
+        this.REG_SP = (temp & 0xff) | 0x0100;
+        // then AND with high addr byte and store
+        temp = this.REG_Y & ((this.load(opaddr + 3) >>> 8) + 1);
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_WR, addr, temp);
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 69: {
+        // *******
+        // * SHX * (XAS)
+        // *******
+
+        // X&H -> mem
+        this.REG_SP = (temp & 0xff) | 0x0100;
+        // then AND with high addr byte and store
+        temp = this.REG_X & ((this.load(opaddr + 3) >>> 8) + 1);
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_WR, addr, temp);
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 70: {
+        // *******
+        // * AHX * (AXA)
+        // *******
+
+        // A&H&X -> mem
+        this.REG_SP = (temp & 0xff) | 0x0100;
+        // then AND with high addr byte and store
+        temp = this.REG_ACC & this.REG_X & ((this.load(opaddr + 3) >>> 8) + 1);
+        this.write(addr, temp);
+        if (logmem) this.nes.debug.logMem(Debug.MEM_WR, addr, temp);
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 71: {
+        // *******
+        // * ANC *
+        // *******
+
+        // AND (imm) but also set C from N
+        this.REG_ACC = this.REG_ACC & this.load(addr, logmem);
+        this.F_SIGN = (this.REG_ACC >> 7) & 1;
+        this.F_CARRY = this.F_NONZERO = this.REG_ACC ? 1 : 0;
+        cycleCount += cycleAdd;
+        break;
+      }
+
+      case 72: {
+        // *******
+        // * LAS *
+        // *******
+
+        // mem & S -> A,X,S
+        this.REG_ACC = this.REG_ACC & this.load(addr, logmem);
+        temp = this.REG_SP & this.load(addr, logmem) & 0xff;
+        this.F_SIGN = temp >> 7;
+        this.F_NONZERO = temp;
+        this.REG_ACC = this.REG_X = temp;
+        this.REG_SP = temp | 0x100;
+        
+        cycleCount += cycleAdd;
+        break;
+      }
+
       default: {
         // *******
         // * ??? *

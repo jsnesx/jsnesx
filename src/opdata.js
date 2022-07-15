@@ -277,8 +277,143 @@ export const OpMeta = function() {
   // TYA:
   this.setOp(this.INS_TYA, 0x98, this.ADDR_IMP, 1, 2);
 
+  // ### Extended Instructions ###
+
+  // SLO (ASO)
+  this.setOp(this.INS_SLO, 0x0f, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_SLO, 0x1f, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_SLO, 0x1b, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_SLO, 0x07, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_SLO, 0x17, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_SLO, 0x03, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_SLO, 0x13, this.ADDR_INDY, 2, 8);
+
+  // RLA
+  this.setOp(this.INS_RLA, 0x2f, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_RLA, 0x3f, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_RLA, 0x3b, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_RLA, 0x27, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_RLA, 0x37, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_RLA, 0x23, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_RLA, 0x33, this.ADDR_INDY, 2, 8);
+
+  // SRE (LSE)
+  this.setOp(this.INS_SRE, 0x4f, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_SRE, 0x5f, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_SRE, 0x5b, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_SRE, 0x47, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_SRE, 0x57, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_SRE, 0x43, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_SRE, 0x53, this.ADDR_INDY, 2, 8);
+
+  // RRA
+  this.setOp(this.INS_RLA, 0x6f, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_RLA, 0x7f, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_RLA, 0x7b, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_RLA, 0x67, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_RLA, 0x77, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_RLA, 0x63, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_RLA, 0x73, this.ADDR_INDY, 2, 8);
+
+  // SAX (AXS in spacerace)
+  this.setOp(this.INS_SAX, 0x8f, this.ADDR_ABS, 3, 4);
+  this.setOp(this.INS_SAX, 0x87, this.ADDR_ZP, 2, 3);
+  this.setOp(this.INS_SAX, 0x97, this.ADDR_ZPY, 2, 4);
+  this.setOp(this.INS_SAX, 0x83, this.ADDR_XIND, 2, 6);
+
+  // LAX
+  this.setOp(this.INS_LAX, 0xaf, this.ADDR_ABS, 3, 4);
+  this.setOp(this.INS_LAX, 0xbf, this.ADDR_ABSY, 3, 4);
+  this.setOp(this.INS_LAX, 0xa7, this.ADDR_ZP, 2, 3);
+  this.setOp(this.INS_LAX, 0xb7, this.ADDR_ZPY, 2, 4);
+  this.setOp(this.INS_LAX, 0xa3, this.ADDR_XIND, 2, 6);
+  this.setOp(this.INS_LAX, 0xb3, this.ADDR_INDY, 2, 5);
+
+  // DCP (DCM)
+  this.setOp(this.INS_DCP, 0xcf, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_DCP, 0xdf, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_DCP, 0xdb, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_DCP, 0xc7, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_DCP, 0xd7, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_DCP, 0xc3, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_DCP, 0xd3, this.ADDR_INDY, 2, 8);
+
+  // ISC (INS)
+  this.setOp(this.INS_ISC, 0xef, this.ADDR_ABS, 3, 6);
+  this.setOp(this.INS_ISC, 0xff, this.ADDR_ABSX, 3, 7);
+  this.setOp(this.INS_ISC, 0xfb, this.ADDR_ABSY, 3, 7);
+  this.setOp(this.INS_ISC, 0xe7, this.ADDR_ZP, 2, 5);
+  this.setOp(this.INS_ISC, 0xf7, this.ADDR_ZPX, 2, 6);
+  this.setOp(this.INS_ISC, 0xe3, this.ADDR_XIND, 2, 8);
+  this.setOp(this.INS_ISC, 0xf3, this.ADDR_INDY, 2, 8);
+
+  // ALR
+  this.setOp(this.INS_ALR, 0x4b, this.ADDR_IMM, 2, 2);
+
+  // ARR
+  this.setOp(this.INS_ARR, 0x6b, this.ADDR_IMM, 2, 2);
+
+  // AXS (SAX in spacerace)
+  this.setOp(this.INS_AXS, 0xcb, this.ADDR_IMM, 2, 2);
+
+  // TAS
+  this.setOp(this.INS_TAS, 0x9b, this.ADDR_ABSY, 3, 5);
+
+  // SHY (SAY)
+  this.setOp(this.INS_SHY, 0x9c, this.ADDR_ABSX, 3, 5);
+
+  // SHX (XAS)
+  this.setOp(this.INS_SHX, 0x9e, this.ADDR_ABSY, 3, 5);
+
+  // AHX (AXA)
+  this.setOp(this.INS_AHX, 0x9f, this.ADDR_ABSY, 3, 5);
+  this.setOp(this.INS_AHX, 0x93, this.ADDR_INDY, 2, 6);
+
+  // ANC
+  this.setOp(this.INS_ANC, 0x2b, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_ANC, 0x0b, this.ADDR_IMM, 2, 2);
+
+  // LAS
+  this.setOp(this.INS_LAS, 0xbb, this.ADDR_ABSY, 3, 4);
+
+  // NOP
+  this.setOp(this.INS_NOP, 0x1a, this.ADDR_IMP, 1, 2);
+  this.setOp(this.INS_NOP, 0x3a, this.ADDR_IMP, 1, 2);
+  this.setOp(this.INS_NOP, 0x5a, this.ADDR_IMP, 1, 2);
+  this.setOp(this.INS_NOP, 0x7a, this.ADDR_IMP, 1, 2);
+  this.setOp(this.INS_NOP, 0xda, this.ADDR_IMP, 1, 2);
+  this.setOp(this.INS_NOP, 0xfa, this.ADDR_IMP, 1, 2);
+  // SKB (=NOP)
+  this.setOp(this.INS_NOP, 0x80, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_NOP, 0x82, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_NOP, 0x89, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_NOP, 0xc2, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_NOP, 0xe2, this.ADDR_IMM, 2, 2);
+  this.setOp(this.INS_NOP, 0x04, this.ADDR_ZP, 2, 3);
+  this.setOp(this.INS_NOP, 0x14, this.ADDR_ZPX, 2, 4);
+  this.setOp(this.INS_NOP, 0x34, this.ADDR_ZPX, 2, 4);
+  this.setOp(this.INS_NOP, 0x44, this.ADDR_ZP, 2, 3);
+  this.setOp(this.INS_NOP, 0x54, this.ADDR_ZPX, 2, 4);
+  this.setOp(this.INS_NOP, 0x64, this.ADDR_ZP, 2, 3);
+  this.setOp(this.INS_NOP, 0xd4, this.ADDR_ZPX, 2, 4);
+  this.setOp(this.INS_NOP, 0xf4, this.ADDR_ZPX, 2, 4);
+  // SKW (=NOP)
+  this.setOp(this.INS_NOP, 0x0c, this.ADDR_ABS, 3, 4);
+  this.setOp(this.INS_NOP, 0x1c, this.ADDR_ABSX, 3, 4);
+  this.setOp(this.INS_NOP, 0x3c, this.ADDR_ABSX, 3, 4);
+  this.setOp(this.INS_NOP, 0x5c, this.ADDR_ABSX, 3, 4);
+  this.setOp(this.INS_NOP, 0x7c, this.ADDR_ABSX, 3, 4);
+  this.setOp(this.INS_NOP, 0xdc, this.ADDR_ABSX, 3, 4);
+  this.setOp(this.INS_NOP, 0xfc, this.ADDR_ABSX, 3, 4);
+
+  // HLT/KIL (don't bother)
+
+  // Illegal SBC
+  this.setOp(this.INS_SBC, 0xeb, this.ADDR_IMM, 2, 2);
+
   // prettier-ignore
-  this.cycTable = new Array(
+  this.cycTable = [
+          // 0 1 2 3 4 5 6 7 8 9 a b c d e f
     /*0x00*/ 7,6,2,8,3,3,5,5,3,2,2,2,4,4,6,6,
     /*0x10*/ 2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,
     /*0x20*/ 6,6,2,8,3,3,5,5,4,2,2,2,4,4,6,6,
@@ -294,10 +429,10 @@ export const OpMeta = function() {
     /*0xC0*/ 2,6,2,8,3,3,5,5,2,2,2,2,4,4,6,6,
     /*0xD0*/ 2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,
     /*0xE0*/ 2,6,3,8,3,3,5,5,2,2,2,2,4,4,6,6,
-    /*0xF0*/ 2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7
-  );
+    /*0xF0*/ 2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,
+  ];
 
-  this.instname = new Array(56);
+  this.instname = new Array(73);
 
   // Instruction Names:
   this.instname[0] = "ADC";
@@ -356,6 +491,23 @@ export const OpMeta = function() {
   this.instname[53] = "TXA";
   this.instname[54] = "TXS";
   this.instname[55] = "TYA";
+  this.instname[56] = "SLO";
+  this.instname[57] = "RLA";
+  this.instname[58] = "SRE";
+  this.instname[59] = "RRA";
+  this.instname[60] = "SAX";
+  this.instname[61] = "LAX";
+  this.instname[62] = "DCP";
+  this.instname[63] = "INS";
+  this.instname[64] = "ALR";
+  this.instname[65] = "ARR";
+  this.instname[66] = "AXS";
+  this.instname[67] = "TAS";
+  this.instname[68] = "SHY";
+  this.instname[69] = "SHX";
+  this.instname[70] = "AHX";
+  this.instname[71] = "ANC";
+  this.instname[72] = "LAS";
 
   this.addrDesc = [
     "Zero Page           ",
@@ -465,7 +617,26 @@ OpMeta.prototype = {
   INS_TXS: 54,
   INS_TYA: 55,
 
-  INS_DUMMY: 56, // dummy instruction used for 'halting' the processor some cycles
+  // Illegal instructions
+  INS_SLO: 56, // ASO
+  INS_RLA: 57,
+  INS_SRE: 58, // LSE
+  INS_RRA: 59,
+  INS_SAX: 60, // AXS in spacerace
+  INS_LAX: 61,
+  INS_DCP: 62, // DCM
+  INS_ISC: 63, // INS
+  INS_ALR: 64,
+  INS_ARR: 65,
+  INS_AXS: 66, // SAX in spacerace
+  INS_TAS: 67,
+  INS_SHY: 68, // SAY
+  INS_SHX: 69, // XAS
+  INS_AHX: 70, // AXA
+  INS_ANC: 71,
+  INS_LAS: 72,
+
+  INS_DUMMY: 73, // dummy instruction used for 'halting' the processor some cycles
 
   // -------------------------------- //
 
@@ -480,8 +651,12 @@ OpMeta.prototype = {
   ADDR_ZPY: 7,
   ADDR_ABSX: 8,
   ADDR_ABSY: 9,
+  // (ab,x)
   ADDR_PREIDXIND: 10,
+  ADDR_XIND: 10,
+  // (ab),y
   ADDR_POSTIDXIND: 11,
+  ADDR_INDY: 11,
   ADDR_INDABS: 12,
 
   setOp: function(inst, op, addr, size, cycles) {
@@ -536,6 +711,24 @@ export const affected = {
   'TXA': 'anz',
   'TXS': 'nz',
   'TYA': 'anz',
+  // Illegal
+  'SLO': 'amnzc',
+  'RLA': 'amnzc',
+  'SRE': 'amnzc',
+  'RRA': 'amnvzc',
+  'SAX': 'm',
+  'LAX': 'axnz',
+  'DCP': 'mnzc',
+  'ISC': 'amnvzc',
+  'ALR': 'anzc',
+  'ARR': 'anvzc',
+  'AXS': 'xnzc',
+  'TAS': 'm',
+  'SHY': 'm',
+  'SHX': 'm',
+  'AHX': 'm',
+  'ANC': 'anzc',
+  'LAS': 'axnz',
 };
 
 export const opmeta = new OpMeta();
