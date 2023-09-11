@@ -52,6 +52,7 @@ export class NES {
 
     this.ui.updateStatus("Ready to load a ROM.");
 
+    this.readInput = false;
     this.frame = this.frame.bind(this);
     this.buttonDown = this.buttonDown.bind(this);
     this.buttonUp = this.buttonUp.bind(this);
@@ -64,6 +65,7 @@ export class NES {
     this.breakpointCycles = null;
 
     this.fpsFrameCount = 0;
+    this.lagFrames = [0, 0]; // lag, total (reset on read)
     this.romData = null;
 
     this.movie = null; // either a recorder or a playback
@@ -79,6 +81,7 @@ export class NES {
 
     this.lastFpsTime = null;
     this.fpsFrameCount = 0;
+    this.lagFrames = [0, 0];
   }
 
   frame() {
@@ -96,6 +99,7 @@ export class NES {
       }
       this.ppu.startFrame();
     }
+    this.readInput = false;
     var emulateSound = this.opts.emulateSound;
     var cpu = this.cpu;
     var ppu = this.ppu;
@@ -184,6 +188,8 @@ export class NES {
       this.breakpointCycles = cycles;
       this.opts.onBreak(false);
     }
+    if (!this.readInput) this.lagFrames[0]++;
+    this.lagFrames[1]++;
     this.fpsFrameCount++;
   }
 
@@ -245,6 +251,12 @@ export class NES {
     this.fpsFrameCount = 0;
     this.lastFpsTime = now;
     return fps;
+  }
+
+  getLagFrames() {
+    const x = this.lagFrames;
+    this.lagFrames = [0, 0];
+    return x;
   }
 
   reloadROM() {
