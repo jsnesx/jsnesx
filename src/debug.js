@@ -1372,6 +1372,7 @@ Debug.Fast = class {
   logScanline() {}
   logInterrupt() {}
   logStack() {}
+  logJmp() {}
 
   breakOnExecute(address) {
     this.logCpu = (op, pc) => {

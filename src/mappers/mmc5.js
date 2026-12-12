@@ -1,4 +1,5 @@
 import {NROM} from './nrom.js';
+import {Proto} from '../proto.js';
 
 // NOTE: it doesn't look like this actually works yet.  There's WAY too much missing!
 

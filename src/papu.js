@@ -107,6 +107,7 @@ export class PAPU {
     this.resetCounter();
 
     this.accCount = 0;
+    this.extraCycles = 0;
     this.smpSquare1 = 0;
     this.smpSquare2 = 0;
     this.smpTriangle = 0;

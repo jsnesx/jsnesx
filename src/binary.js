@@ -293,7 +293,7 @@ export class BinaryWriter extends BinaryReader {
     for (const key in table) {
       w.writeStringLengthPrefixed(key)
       if (!table.hasOwnProperty(key)) continue;
-      const array = table[key];
+      let array = table[key];
       if (typeof array == 'string') array = UTF8_ENCODE(array);
       if (array instanceof BinaryWriter) array = array.toArrayBuffer();
       if (array instanceof ArrayBuffer || array.buffer instanceof ArrayBuffer) {

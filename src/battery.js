@@ -9,6 +9,7 @@ export class Battery {
   }
 
   load() {
+    if (typeof localStorage === 'undefined') return;
     // if we're using a hash, consider adding a "patch overlay" file so that
     // we compute hash based on original rom but we can simply edit a text file
     // and load it on the fly for alterations
@@ -32,6 +33,7 @@ export class Battery {
   }
 
   reset() {
+    if (typeof localStorage === 'undefined') return;
     localStorage.removeItem(this.nes.rom.hash);
     // for (let i = 0x6000; i < 0x8000; i++) {
     //   this.nes.cpu.mem[i] = 0;
@@ -40,6 +42,7 @@ export class Battery {
 
   // NOTE: clears all batteries *and* save states!
   static clear() {
+    if (typeof localStorage === 'undefined') return;
     localStorage.clear();
   }
 }
